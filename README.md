@@ -1,7 +1,7 @@
 # FasterWAM · A3 饼干夹取（裸模型能力研究）
 
 > **代码在本仓库；权重、视频、评估证据、台账一律归档在 Hugging Face（见下）。**
-> 本 README 由归档脚本在每次归档后自动更新（最后更新：2026-12-05）。
+> 本 README 由归档流程在每次归档后更新（最后更新：2026-12-05）。
 
 ---
 
@@ -19,44 +19,44 @@
 ## 2. 云端归档（Hugging Face，唯一归档位置）
 
 **数据集仓库**：`wsadwsad6779/fasterwam-a3-cookie-artifacts-public`
-（`HF_ENDPOINT=https://hf-mirror.com`，直连 huggingface.co 会超时）
+（直连 huggingface.co 可用；hf-mirror 视网络情况）
 
 严格目录约定（不可覆盖；新内容进新日期目录）：
 
 ```
-/weights/<arm>/<file>.pt                 模型权重（单文件 ≤5GB）
+/weights/<arm>/<file>.pt                 模型权重
 /videos/<arm>/<date>/<zip>               评估三合一视频（左腕|前视|力）
-/evals/<arm>/<date>/<SUMMARY|JSON>       评估结果、逐 seed 指标
+/evals/<arm>/<date>/<SUMMARY|JSON>       评估结果
 /ledgers/<date>/<*.json|md>              台账、事故记录、审计
 /data/<name>/<file>.tgz                  数据集/采集产物
+/archive/<date>/...                      历史批次原样镜像
 /manifests/ARCHIVE_MANIFEST_<date>.json  每次归档的 sha256/字节/云端路径清单
 ```
 
 归档流程（强制）：
-**上传 → 云端 sha256 校验 → 写 manifest → 更新本 README → 删除本地/pod 副本**。
+**上传 → 云端大小/sha 校验 → 写 manifest → 更新本 README → 删除本地/pod 副本**。
 本地 C 盘禁止落盘；D 盘仅作短暂中转；pod 是工作盘，不是归档。
 
-### 已校验的归档
+### 已校验归档
 
-| 内容 | 云端路径 | 大小 | 校验 |
-|---|---|---|---|
-| b1c_l1 动作专家 | `weights/b1c_l1/step_000300.pt` | 1,167,498,053 B | LFS oid `590fa0de…`（已验证） |
-| L1 权重 | `weights/l1/ l1_weights.pt` | 1,168,574,433 B | LFS oid `c77f2648…`（已验证） |
-| p_items 台账 | `p_items/…` | 213 文件 | 已上传 |
-| work 非权重产物 | `work/…` | 785 文件 | 已上传 |
+| 批次 | 云端路径 | 内容 | 大小 | 校验 |
+|---|---|---|---|---|
+| 2026-12-05 | `weights/f2_15k/step_015000.pt` | F2 15k 基座权重 | 3.37 GB | ✅ (`ARCHIVE_MANIFEST_20261205`) |
+| 2026-12-05 | `weights/adapters/` | l1_adapter_1000.pt、b1c_l1_light.pt | 97 MB | ✅ |
+| 2026-12-05 | `videos/20261205/<arm>/` | 10 个评估视频包（p6a/p52/p52x/p52c/p6e/p7a2×2/p7x25×2/p7c） | 810 MB | ✅ |
+| 2026-12-05 | `archive/20261201/A_BACKUP/` | 154 个文件（COMPOSITES zip、逐 seed composite.mp4、T5 审计、B1P 日志） | 1.4 GB | ✅ |
+| 2026-12-05 | `data/second_round/`、`data/p4v/` | second_round.tgz、second_round_parts、p4v_v2.tgz | 250 MB | ✅ |
+| 2026-12-05 | `ledgers/20261205/` | p_items 台账/JSON/MD（47 个） | 小 | ✅ |
+| 2026-12-05 | `manifests/ARCHIVE_MANIFEST_20261205.json` | 228 件逐件 sha256/字节/云端路径 | — | ✅ |
+| 2026-12-03 | `weights/b1c_l1/step_000300.pt` | 当前最佳动作专家 | 1.17 GB | ✅ LFS oid `590fa0de…` |
+| 2026-12-03 | `weights/l1/l1_weights.pt` | L1 权重 | 1.17 GB | ✅ LFS oid `c77f2648…` |
+| 2026-12-03 | `p_items/`、`work/` | 台账与非权重产物 | 213 + 785 文件 | ✅ |
 
-### 待归档（首批迁移中）
-
-| 内容 | 本地/pod 位置 | 大小 |
-|---|---|---|
-| 评估视频包（P6A/P52/P52X/P6E/P7A2/P7C） | `D:\fwv1_artifacts\videos\*.tgz|zip` | ~810 MB |
-| F2 15k 基座权重 | pod `/workspace/fwv1/train_runs/t7_21k_v3run/step_015000.pt` | 3.36 GB |
-| second_round 数据 | `D:\fwv1_artifacts\pull_20261203\second_round.tgz` | 175 MB |
+> 2026-12-05 批次：228/228 文件逐件校验通过（本地 sha256 / 字节 == 云端），本地副本已删除。
 
 ## 3. 如何取用
 
 ```bash
-export HF_ENDPOINT=https://hf-mirror.com
 huggingface-cli download --repo-type dataset \
   wsadwsad6779/fasterwam-a3-cookie-artifacts-public \
   --include "weights/b1c_l1/*" --local-dir ./fw_artifacts
